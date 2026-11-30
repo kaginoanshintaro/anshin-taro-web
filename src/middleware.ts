@@ -1,4 +1,5 @@
 import { defineMiddleware } from "astro:middleware";
+import { getEmDashCollection } from "emdash";
 import { withPhraseBreaks } from "./utils/phrase-break";
 
 // 公開ページは WordPress と同じく末尾スラッシュ付きに揃える。
@@ -22,6 +23,10 @@ const handle = defineMiddleware(async (context, next) => {
 		context.cache?.set(false);
 		return context.redirect("/sitemap.xml", 301);
 	}
+	// サイトマップ（EmDash 標準）の住所を、実際に開く住所に直す（2026-11-30 Search Console で発覚）
+	if (/^\/sitemap-(pages|posts)\.xml$/.test(pathname)) {
+		return fixSitemap(await next(), pathname === "/sitemap-pages.xml");
+	}
 	if (pathname.startsWith("/_") || pathname.startsWith("/api/") || /\.[a-z0-9]+$/i.test(pathname)) {
 		return next();
 	}
@@ -35,6 +40,50 @@ const handle = defineMiddleware(async (context, next) => {
 	context.cache?.set(false);
 	return context.redirect(`${pathname}/${search}`, 301);
 });
+
+// EmDash 標準のサイトマップは、全ページを末尾の「/」なしで出し（→ 301 転送がはさまる）、
+// 親ページを持つ固定ページ（コラム10本の /column/〇〇/ など）を親なしの住所（→ 404）で出す。
+// 中身の <loc> を、公開ページと同じ「親/スラッグ/」の形に直して返す。
+async function fixSitemap(res: Response, isPages: boolean): Promise<Response> {
+	if (!res.ok) return res;
+	const xml = await res.text();
+	const parentOf = new Map<string, string>();
+	if (isPages) {
+		try {
+			const { entries } = await getEmDashCollection("pages", { limit: 500 });
+			for (const p of entries) {
+				const parent = (p.data.parent_slug as string | undefined) ?? "";
+				if (parent) parentOf.set(p.id, parent);
+			}
+		} catch {
+			// 読めなかったときは末尾の「/」だけ直す
+		}
+	}
+	const fixed = xml.replace(/<loc>([^<]+)<\/loc>/g, (whole, loc: string) => {
+		let url: URL;
+		try {
+			url = new URL(loc.replace(/&amp;/g, "&"));
+		} catch {
+			return whole;
+		}
+		// 画像（<image:loc>）は対象外。ページの住所だけ直す
+		if (/\.[a-z0-9]+$/i.test(url.pathname)) return whole;
+		const segs = url.pathname.split("/").filter(Boolean);
+		if (isPages && segs.length === 1) {
+			let slug = segs[0];
+			try {
+				slug = decodeURIComponent(slug);
+			} catch {}
+			const parent = parentOf.get(slug);
+			if (parent) segs.unshift(encodeURIComponent(parent));
+		}
+		url.pathname = segs.length ? `/${segs.join("/")}/` : "/";
+		return `<loc>${url.toString().replace(/&/g, "&amp;")}</loc>`;
+	});
+	const headers = new Headers(res.headers);
+	headers.delete("content-length");
+	return new Response(fixed, { status: res.status, headers });
+}
 
 // 本番切り替え後（2026-11-16）: テスト用URL（workers.dev）は管理画面とプレビュー用に残すが、
 // 本番と同じ中身が検索に二重で載らないよう、検索エンジンには登録しないよう伝える

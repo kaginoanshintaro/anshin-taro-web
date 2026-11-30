@@ -38,7 +38,10 @@ if (Astro.cache?.enabled) {
 	Astro.cache.set(cacheHint);
 }
 const { siteTitle } = resolveStarterSiteIdentity(await getSiteSettings());
-const seo = getSeoMeta(entry, { siteTitle, siteUrl: Astro.url.origin, path: Astro.url.pathname });
+// 正式な住所（canonical）は必ず https で出す。http で来たときに作ったページがキャッシュに残ると、
+// https のページにも http の canonical が載ってしまうため（2026-11-30 Search Console で発覚）
+const siteUrl = Astro.url.origin.replace(/^http:\/\//, "https://");
+const seo = getSeoMeta(entry, { siteTitle, siteUrl, path: Astro.url.pathname });
 const categories = entry.data.terms?.category ?? [];
 // お役立ち情報の一覧（src/data/tips.ts）に載っている固定ページは、記事用の形で出す
 const tipPath = `/${segments.join("/")}/`;
