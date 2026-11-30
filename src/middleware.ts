@@ -19,6 +19,12 @@ const handle = defineMiddleware(async (context, next) => {
 		context.cache?.set(false);
 		return context.redirect("/", 301);
 	}
+	// 旧 WordPress でトップに使っていた固定ページ「HOME」。新サイトでは古い内容のまま別ページとして
+	// 開けてしまい、Google 検索のサイトリンク「いつ」に出ていた（2026-11-30）。トップへ転送する
+	if (pathname === "/home/" || pathname === "/home") {
+		context.cache?.set(false);
+		return context.redirect("/", 301);
+	}
 	if (pathname === "/wp-sitemap.xml") {
 		context.cache?.set(false);
 		return context.redirect("/sitemap.xml", 301);
@@ -59,7 +65,9 @@ async function fixSitemap(res: Response, isPages: boolean): Promise<Response> {
 			// 読めなかったときは末尾の「/」だけ直す
 		}
 	}
-	const fixed = xml.replace(/<loc>([^<]+)<\/loc>/g, (whole, loc: string) => {
+	// トップへ転送している /home/ はサイトマップから外す
+	const withoutHome = xml.replace(/<url>(?:(?!<\/url>)[\s\S])*?<loc>[^<]*\/home\/?<\/loc>[\s\S]*?<\/url>\s*/g, "");
+	const fixed = withoutHome.replace(/<loc>([^<]+)<\/loc>/g, (whole, loc: string) => {
 		let url: URL;
 		try {
 			url = new URL(loc.replace(/&amp;/g, "&"));
