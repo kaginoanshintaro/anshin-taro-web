@@ -5,6 +5,8 @@ declare namespace Cloudflare {
 	interface Env {
 		MEDIA: R2Bucket;
 		DB: D1Database;
+		// Cloudflare Images。@astrojs/cloudflare がデプロイ時に自動で付ける（wrangler.jsonc には書いていない）
+		IMAGES: ImagesBinding;
 	}
 }
 interface Env extends Cloudflare.Env {}

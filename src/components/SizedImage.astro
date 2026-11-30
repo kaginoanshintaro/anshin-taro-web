@@ -2,10 +2,11 @@
 // 本文の画像。WordPress から取り込んだ画像は幅と高さを持っていないため、読み込み中に下の文がずれる（CLS）。
 // ファイル名の「-1010x1024.jpg」から大きさが分かるものは width / height を付けて出す。
 // こちらに移した画像（src/data/wp-media.ts）は、そのファイルを使う。
-// 分からないものや EmDash に置いた画像は、EmDash の標準の部品にそのまま任せる。
+// 管理画面から上げた写真は正方形の WebP にする（src/utils/square-image.ts）。分からないものは EmDash の標準の部品にそのまま任せる。
 import { PTImage } from "emdash/ui";
 
 import { findWpMedia } from "../data/wp-media";
+import { emdashMediaRef, squareSrcset, squareUrl } from "../utils/square-image";
 
 const { node, ...rest } = Astro.props;
 const url: string = typeof node?.asset?.url === "string" ? node.asset.url : "";
@@ -20,12 +21,16 @@ const src = local ? local.src : url.replace(/^http:\/\/kagino-anshin-taro\.com\/
 const rawHref = typeof node?.link === "string" ? node.link : node?.link?.href;
 const href = typeof rawHref === "string" && /^(https?:\/\/|\/)/.test(rawHref) ? rawHref : undefined;
 const blank = typeof node?.link === "object" && node.link?.blank === true;
-const img = { src, alt: node?.alt ?? "", title: node?.title, width, height, loading: "lazy", decoding: "async" } as const;
+// 管理画面から上げた写真は、正方形の WebP（1200×1200 まで）で出す（2026-11-30 佐藤さん決定・案B、src/utils/square-image.ts）
+const squareRef = local || sized ? undefined : emdashMediaRef(node?.asset);
+const img = squareRef
+	? ({ src: squareUrl(squareRef), srcset: squareSrcset(squareRef), sizes: "(min-width: 640px) 600px, 100vw", alt: node?.alt ?? "", title: node?.title, width: 1200, height: 1200, loading: "lazy", decoding: "async" } as const)
+	: ({ src, alt: node?.alt ?? "", title: node?.title, width, height, loading: "lazy", decoding: "async" } as const);
 ---
 
 {
-	sized ? (
-		<figure class:list={["sized-image", node.alignment && `align-${node.alignment}`]}>
+	sized || squareRef ? (
+		<figure class:list={["sized-image", squareRef && "square-image", node.alignment && `align-${node.alignment}`]}>
 			{href ? (
 				<a href={href} target={blank ? "_blank" : undefined} rel={blank ? "noopener noreferrer" : undefined}>
 					<img {...img} />
@@ -44,6 +49,7 @@ const img = { src, alt: node?.alt ?? "", title: node?.title, width, height, load
 	/* EmDash の標準の画像部品と同じ並び方 */
 	.sized-image { margin: 1.5rem 0; }
 	.sized-image img { max-width: 100%; height: auto; }
+	.square-image img { display: block; width: 100%; max-width: 600px; aspect-ratio: 1; margin-inline: auto; }
 	.sized-image figcaption { margin-top: 0.5rem; font-size: 0.875rem; color: var(--color-muted, #666); text-align: center; }
 	.align-left, .align-right { width: fit-content; max-width: 50%; }
 	.align-left { float: left; margin: 0 1.5rem 1rem 0; }

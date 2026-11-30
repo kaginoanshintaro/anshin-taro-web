@@ -5,6 +5,7 @@ import {
 	decodeSlug,
 } from "emdash";
 import Base from "../../layouts/Base.astro";
+import { emdashMediaRef, squareUrl } from "../../utils/square-image";
 import "../../styles/tip-article.css";
 import "../../styles/category.css";
 
@@ -49,7 +50,9 @@ const textOf = (blocks: unknown): string => {
 };
 const items = posts.map((post) => {
 	const fi = post.data.featured_image as unknown;
-	const img = fi && typeof fi === "object" && "src" in fi && (fi as { src?: string }).src ? String((fi as { src: string }).src).replace(/^http:\/\//, "https://") : null;
+	// 管理画面から上げた写真は正方形の WebP の小さいもの（src/utils/square-image.ts）
+	const ref = emdashMediaRef(fi);
+	const img = ref ? squareUrl(ref, 400) : fi && typeof fi === "object" && "src" in fi && (fi as { src?: string }).src ? String((fi as { src: string }).src).replace(/^http:\/\//, "https://") : null;
 	const text = post.data.excerpt || textOf(post.data.content);
 	return {
 		href: `/${post.id}/`,
