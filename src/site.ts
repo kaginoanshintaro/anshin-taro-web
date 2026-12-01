@@ -13,6 +13,8 @@ export const site = {
 	name: "カギの安心太郎株式会社",
 	shortName: "カギの安心太郎",
 	tagline: "大分の一人社長の鍵屋さん",
+	// トップページの検索結果の説明文（meta description）。2026-12-01 佐藤さん選択（案B）
+	topDescription: "大分市の鍵屋さん。鍵開け・修理・交換・合鍵作成を、代表の佐藤が電話から作業まで一人で対応します。お電話は24時間受付。",
 	tel: { label: "097-560-0687", href: "tel:0975600687" },
 	/** 公式LINE（今のトップの「友だち追加」ボタンのリンク） */
 	line: "https://lin.ee/Ilys8UT",

@@ -45,7 +45,7 @@ const dateFormat = new Intl.DateTimeFormat("ja-JP", {
 ---
 
 <!-- フッターは付けない（佐藤さんの指示 2026-10-25）。固定背景エリアがページの最後 -->
-<Base title={site.name} description={site.tagline} hideFooter>
+<Base title={site.name} description={site.topDescription} hideFooter>
 	<!-- ここから2人の紹介までは、今の WordPress のトップと同じ並びと大きさ（佐藤さんの指示で本番に戻した） -->
 	<section class="fv" aria-label={site.name}>
 		<img src={fvImage} srcset={fvSrcset} sizes="100vw" width="1800" height="1013" alt="" fetchpriority="high" decoding="async" />
