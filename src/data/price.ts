@@ -213,7 +213,10 @@ export const priceSections: PriceSection[] = [
  * - 11/06 Visa/Mastercard/UnionPay(銀聯) 本番決済可
  * - 11/11 JCB/American Express/Diners Club/Discover、QUICPay、楽天Edy 審査完了・利用可能
  * - 10/29 iD は利用見合わせ（使えない）ので載せない
- * - QR コードは 11/12 時点で審査中なので載せない。交通系電子マネーは契約なし（メールなし）
+ * - QR コード: 11/23 Alipay+/WeChat Pay/UnionPay QRコード、11/25 COIN+、11/26 PayPay、11/27 au PAY、
+ *   12/11 d払い・J-Coin Pay・Smart Code が審査完了・利用可能（AirPay のメール）
+ * - 楽天ペイは審査結果のメールがないので載せない。交通系電子マネーは契約なし（メールなし）
+ * - Smart Code 傘下の銀行Pay は 2026-12-20 で終了したので、Smart Code の中身として書かない
  * soon が空のときは「近日対応予定」の欄を出さない。
  */
 export const paymentMethods: {
@@ -227,6 +230,10 @@ export const paymentMethods: {
 			brands: ["Visa", "Mastercard", "JCB", "American Express", "Diners Club", "Discover", "銀聯（UnionPay）"],
 		},
 		{ group: "電子マネー", brands: ["QUICPay", "楽天Edy"] },
+		{
+			group: "QRコード決済",
+			brands: ["PayPay", "d払い", "au PAY", "J-Coin Pay", "COIN+", "Smart Code", "Alipay+", "WeChat Pay", "UnionPay QRコード"],
+		},
 	],
 	soon: [],
 };
