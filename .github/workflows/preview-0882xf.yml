@@ -1,0 +1,31 @@
+# 佐藤さんに見てもらう前の確認用（本番には出さない）。
+# この作業ブランチへの push で、Worker の新しい版を「アップロードだけ」して確認用URLを作る。
+# 本番（kagino-anshin-taro.com と workers.dev の既定URL）は今の版のまま変わらない。
+# 確認用URL: https://kagiake-anshin-taro-web.kagino-anshin-taro.workers.dev/
+# データベースの更新（emdash migrate）はしない（本番と同じ D1 を読むだけ）。
+name: Preview (kagiake)
+
+on:
+  push:
+    branches:
+      - claude/project-thread-0882xf
+
+concurrency:
+  group: preview-kagiake
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: 0e3e46a43d38a6b364b91ca4b5c5967e
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx wrangler versions upload --preview-alias kagiake --message "preview from claude/project-thread-0882xf"

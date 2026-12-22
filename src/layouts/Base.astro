@@ -15,15 +15,46 @@ interface Props {
 	content?: { collection: string; id: string; slug?: string | null };
 	/** フッターを出さない（トップページ。佐藤さんの指示 2026-10-25） */
 	hideFooter?: boolean;
+	/** 会社（鍵屋）の情報を検索エンジン向けの構造化データ（schema.org Locksmith）で埋め込む。トップ・会社概要・サービス紹介で使う */
+	localBusiness?: boolean;
 }
 
-const { title, pageTitle, description, image, canonical, content, hideFooter = false } =
+const { title, pageTitle, description, image, canonical, content, hideFooter = false, localBusiness = false } =
 	Astro.props;
 const settingsResult = await getSiteSettingsWithCacheHint();
 if (Astro.cache?.enabled) Astro.cache.set(settingsResult.cacheHint);
 
 const fullTitle = title === site.name || title.endsWith(` | ${site.name}`) ? title : `${title} | ${site.name}`;
 const pageDescription = description ?? site.tagline;
+
+// 会社の構造化データ（2026-12-22）。Googleビジネスプロフィールと同じ社名・住所・電話番号（佐藤さん確認済み 097-560-0687）。
+// 営業時間は、店舗の時間と電話受付（24時間）が違い、祝日の休みもあるので入れていない。
+const localBusinessLd = localBusiness
+	? JSON.stringify({
+			"@context": "https://schema.org",
+			"@type": "Locksmith",
+			"@id": "https://kagino-anshin-taro.com/#business",
+			name: site.name,
+			url: "https://kagino-anshin-taro.com/",
+			logo: "https://kagino-anshin-taro.com/images/top/logo-tight.webp",
+			image: "https://kagino-anshin-taro.com/images/top/logo-tight.webp",
+			telephone: "+81-97-560-0687",
+			email: site.email,
+			address: {
+				"@type": "PostalAddress",
+				postalCode: site.postalCode,
+				addressRegion: "大分県",
+				addressLocality: "大分市",
+				streetAddress: "富士見が丘西1-3-1 第一グリーンプラザビル東側簡易店舗",
+				addressCountry: "JP",
+			},
+			areaServed: [
+				{ "@type": "AdministrativeArea", name: "大分県" },
+				...["小国町", "南小国町", "産山村", "阿蘇市", "高森町"].map((name) => ({ "@type": "AdministrativeArea", name: `熊本県${name}` })),
+			],
+			sameAs: [site.instagram],
+		})
+	: null;
 
 const pageCtx = createPublicPageContext({
 	Astro,
@@ -58,6 +89,12 @@ const pageCtx = createPublicPageContext({
 				s.async = true;
 				s.src = "https://www.googletagmanager.com/gtag/js?id=G-CY0ER16Y0B";
 				document.head.appendChild(s);
+				// 電話番号のタップを数える（2026-12-22）。電話がかかるのはスマホだけなので、数えるのもスマホのタップだけになる。
+				// GA の管理画面でイベント phone_tap をキーイベントにすると、問い合わせの電話の数として見られる。
+				document.addEventListener("click", function (e) {
+					var a = e.target.closest && e.target.closest('a[href^="tel:"]');
+					if (a) gtag("event", "phone_tap", { link_url: a.getAttribute("href"), link_text: (a.textContent || "").trim().slice(0, 50) });
+				}, true);
 			}
 		</script>
 		<!-- ファビコン: 安心太郎ちゃんの顔（2026-11-16 佐藤さんが「A 背景なし」を選択）。ホーム画面用だけ白地 -->
@@ -67,6 +104,7 @@ const pageCtx = createPublicPageContext({
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<title>{fullTitle}</title>
 		<EmDashHead page={pageCtx} />
+		{localBusinessLd && <script type="application/ld+json" set:html={localBusinessLd} />}
 		<slot name="head" />
 	</head>
 	<body>

@@ -39,6 +39,12 @@ export interface ServicePageData {
 	/** トップのボタンと同じ絵 */
 	icon: string;
 	description: string;
+	/** 検索結果に出すタイトル（<title>）。見出しの title と変えたいときだけ */
+	seoTitle?: string;
+	/** 出動エリアと到着までの目安の欄を出す（鍵の開錠のページだけ） */
+	dispatchArea?: boolean;
+	/** この言葉がタイトルに入った記事を「施工事例」として下に並べる */
+	caseKeywords?: RegExp;
 	sections: ServiceSection[];
 	/** イモビライザー搭載車の見分け方（鍵の作成のページだけ） */
 	immobilizerCheck?: boolean;
@@ -52,7 +58,11 @@ export const servicePages: ServicePageData[] = [
 		title: "鍵の開錠について",
 		label: "鍵の開錠",
 		icon: "/images/top/svc-open.webp",
-		description: "住宅の玄関、ロッカーや金庫などの簡易錠、自動車・バイクの鍵開け。大分のカギの安心太郎の料金と開錠の方法のご案内です。",
+		// 2026-12-22 「鍵開け」の検索向けにタイトルと説明文を変更（スレッド「「鍵開け」の検索からのアクセスを増やす」）
+		seoTitle: "大分の鍵開け 玄関・車・金庫の開錠料金",
+		description: "大分県全域と熊本県の一部へ鍵開けに出動します。玄関・車・バイク・金庫・ロッカーの開錠料金と方法、到着までの目安をご案内。お電話は24時間受付です。",
+		dispatchArea: true,
+		caseKeywords: /開錠|解錠|インロック|鍵開け/,
 		sections: [
 			{
 				id: "house",

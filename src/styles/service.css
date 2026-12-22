@@ -69,3 +69,15 @@
 	.sv-others b { font-size: 1.05rem; }
 	.pp-talk .sv-talk-title { font-size: 1.05rem; }
 }
+
+/* 出動エリアと到着までの目安・鍵開けの施工事例（鍵の開錠のページ、2026-12-22） */
+.sv-area > p:first-of-type { margin: 0 0 12px; line-height: 1.8; }
+.sv-area .pp-table-note { text-align: left; }
+.sv-area-list { margin: 12px 0 0; font-size: 0.82rem; line-height: 1.7; color: var(--gray-700); }
+.sv-cases ul { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--color-brown-light); }
+.sv-cases li { border-bottom: 1px solid var(--gray-200); }
+.sv-cases li a { display: block; padding: 10px 6px; color: var(--gray-900); font-weight: bold; font-size: 0.95rem; line-height: 1.55; text-decoration: none; }
+.sv-cases li a:hover { color: var(--accent-dark); }
+.sv-cases-more { margin: 12px 0 0; text-align: right; font-size: 0.9rem; }
+.sv-cases-more a { color: var(--accent-dark); font-weight: bold; text-decoration: none; }
+.sv-cases-more span { margin-left: 4px; }

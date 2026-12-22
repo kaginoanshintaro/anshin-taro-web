@@ -3,6 +3,7 @@
 // 料金ページ（price.astro）と同じ見た目: 細いタイトルの帯、左に付いてくるメニューと電話、右に種類ごとのカード。
 // 一番下に、ほかのサービス（トップのボタンと同じ絵）とホーム・料金一覧へのボタン。
 // 文と金額は src/data/services.ts。
+import { getEmDashCollection } from "emdash";
 import Base from "../layouts/Base.astro";
 import { site } from "../site";
 import { servicePages, type ServicePageData } from "../data/services";
@@ -14,6 +15,17 @@ interface Props {
 }
 const { page } = Astro.props;
 const others = servicePages.filter((p) => p.slug !== page.slug);
+
+// 施工事例: タイトルに caseKeywords の言葉が入った記事を新しい順に6本（鍵の開錠のページだけ）
+let cases: { id: string; title: string }[] = [];
+if (page.caseKeywords) {
+	const { entries, cacheHint } = await getEmDashCollection("posts", { orderBy: { published_at: "desc" }, limit: 100 });
+	if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+	cases = entries
+		.filter((e) => page.caseKeywords!.test(e.data.title ?? ""))
+		.slice(0, 6)
+		.map((e) => ({ id: e.id, title: e.data.title }));
+}
 
 // 料金表の名前の（ ）の部分は小さく出して、1行に収まりやすくする（料金ページと同じ）
 const splitParen = (name: string) => name.split(/(（[^）]*）)/).filter(Boolean);
@@ -33,7 +45,7 @@ const pieces = (s: string): Piece[] =>
 		});
 ---
 
-<Base title={page.title} description={page.description}>
+<Base title={page.seoTitle ?? page.title} description={page.description} localBusiness>
 	<link slot="head" rel="preload" href="/fonts/service-headings.woff2" as="font" type="font/woff2" crossorigin />
 	<div class="svc-page">
 		<header class="pp-head">
@@ -48,7 +60,9 @@ const pieces = (s: string): Piece[] =>
 				<nav class="pp-toc" aria-label="このページの内容">
 					<p class="pp-toc-title">このページの内容</p>
 					<ol>
+						{page.dispatchArea && <li><a href="#area">出動エリア・到着の目安</a></li>}
 						{page.sections.map((s) => <li><a href={`#${s.id}`}>{s.short}</a></li>)}
+						{cases.length > 0 && <li><a href="#cases">鍵開けの施工事例</a></li>}
 						{page.immobilizerCheck && <li class="pp-toc-sub"><a href="#immobilizer-check">イモビライザー搭載車の見分け方</a></li>}
 					</ol>
 				</nav>
@@ -57,6 +71,19 @@ const pieces = (s: string): Piece[] =>
 			</aside>
 
 			<div class="pp-main">
+				{page.dispatchArea && (
+					<section class="pp-card sv-area" id="area">
+						<h2>出動エリアと到着までの目安</h2>
+						<p>{site.dispatchAreaShort}へ、緊急の鍵開けにも出動します。お電話は24時間受付です。</p>
+						<dl class="pp-table">
+							{site.arrival.map((a) => (
+								<div><dt>{a.where}</dt><dd>{a.time}</dd></div>
+							))}
+						</dl>
+						<p class="pp-table-note">到着までの時間は目安です。道路の状況などで前後します。</p>
+						<p class="sv-area-list">出動エリア: {site.areas}</p>
+					</section>
+				)}
 				{page.sections.map((s, i) => (
 					<section class="pp-card" id={s.id}>
 						<h2>{s.title}</h2>
@@ -127,6 +154,16 @@ const pieces = (s: string): Piece[] =>
 						</ul>
 						<div class="talk baby"><img src="/images/top/baby-face.webp" width="160" height="160" alt="カギベイビー" loading="lazy" /><p>字を読むのがめんどくさい時ってあるよね〜！</p></div>
 						<div class="talk taro"><img src="/images/price/taro-teacher-face.webp" width="160" height="160" alt="安心太郎ちゃん" loading="lazy" /><p>総括すると少し年式の古い車か商用車、トラックなどはイモビライザー搭載車は少ない印象だね！</p></div>
+					</section>
+				)}
+
+				{cases.length > 0 && (
+					<section class="pp-card sv-cases" id="cases">
+						<h2>鍵開けの施工事例</h2>
+						<ul>
+							{cases.map((c) => <li><a href={`/${c.id}/`}>{c.title}</a></li>)}
+						</ul>
+						<p class="sv-cases-more"><a href="/examples/">施工事例をもっと見る<span aria-hidden="true">›</span></a></p>
 					</section>
 				)}
 
