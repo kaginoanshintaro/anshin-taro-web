@@ -113,7 +113,8 @@ export const servicePages: ServicePageData[] = [
 				],
 				rows: [
 					{ name: "国産車の鍵開け", price: "15,400円" },
-					{ name: "輸入車の鍵開け", price: "18,700円" },
+					{ name: "レクサスなど特殊キーの鍵開け（ウェーブキー）", price: "22,000円" },
+					{ name: "輸入車の鍵開け", price: "22,000円" },
 					{ name: "バイクのメットイン開錠", price: "11,000円" },
 					{ name: "高速道路上の作業（追加）", price: "＋3,300円" },
 				],
